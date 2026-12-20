@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Кинотеатр</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Кинотеатр</h1>
+      <p>Выберите фильм, сеанс и место</p>
+    </header>
+
+    <main>
+      <!-- Шаг 1: фильм -->
+      <section id="step-movies">
+        <h2>1. Фильм</h2>
+        <div id="movies" class="movies"></div>
+      </section>
+
+      <!-- Шаг 2: сеанс -->
+      <section id="step-sessions" hidden>
+        <h2>
+          2. Сеанс
+          <button id="back-to-movies" class="link">← назад</button>
+        </h2>
+        <h3 id="selected-movie-title"></h3>
+        <div id="sessions" class="sessions"></div>
+      </section>
+
+      <!-- Шаг 3: место -->
+      <section id="step-seats" hidden>
+        <h2>
+          3. Место
+          <button id="back-to-sessions" class="link">← назад</button>
+        </h2>
+        <p id="selected-session" class="selected-session"></p>
+
+        <div class="screen">ЭКРАН</div>
+        <div id="seats" class="seats"></div>
+
+        <div class="legend">
+          <span><i class="seat free"></i> свободно</span>
+          <span><i class="seat booked"></i> занято</span>
+          <span><i class="seat selected"></i> выбрано</span>
+        </div>
+
+        <button id="book-button" disabled>Забронировать</button>
+        <p id="message" class="message"></p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

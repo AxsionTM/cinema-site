@@ -1,0 +1,20 @@
+{
+  "name": "cinema-booking",
+  "version": "1.0.0",
+  "description": "Простой сайт кинотеатра: выбор фильма, сеанса и бронирование места",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "cinema",
+    "express",
+    "node"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

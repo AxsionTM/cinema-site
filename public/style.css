@@ -1,0 +1,236 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #f5f5f5;
+  color: #222;
+}
+
+header {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 4px;
+}
+
+header p {
+  margin: 0;
+  color: #666;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+section {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px 20px 24px;
+  margin-bottom: 16px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.link {
+  border: none;
+  background: none;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link:hover {
+  color: #222;
+}
+
+/* Фильмы */
+
+.movies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.movie {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.movie h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.movie p {
+  margin: 0 0 12px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Сеансы */
+
+.sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.session {
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.session:hover {
+  border-color: #333;
+}
+
+/* Места */
+
+.selected-session {
+  color: #666;
+  margin-top: 0;
+}
+
+.screen {
+  max-width: 360px;
+  margin: 16px auto 24px;
+  padding: 8px;
+  background: #e5e5e5;
+  border-radius: 4px;
+  text-align: center;
+  letter-spacing: 6px;
+  font-size: 13px;
+  color: #555;
+}
+
+.seats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-label {
+  width: 20px;
+  color: #888;
+  font-size: 14px;
+}
+
+.seat {
+  width: 32px;
+  height: 28px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seat:hover:not(:disabled) {
+  border-color: #333;
+}
+
+.seat.booked {
+  background: #ccc;
+  border-color: #ccc;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.seat.selected {
+  background: #333;
+  border-color: #333;
+  color: #fff;
+}
+
+/* Легенда */
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0 16px;
+  font-size: 14px;
+  color: #666;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend .seat {
+  width: 18px;
+  height: 16px;
+  cursor: default;
+}
+
+.legend .seat.selected {
+  background: #333;
+}
+
+/* Кнопки */
+
+button {
+  font-family: inherit;
+}
+
+#book-button {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #333;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#book-button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+#book-button:not(:disabled):hover {
+  background: #000;
+}
+
+.message {
+  min-height: 20px;
+  margin: 12px 0 0;
+  text-align: center;
+  color: #2e7d32;
+}
+
+.message.error {
+  color: #c62828;
+}
