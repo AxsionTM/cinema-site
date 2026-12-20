@@ -197,32 +197,56 @@ function openPayment() {
 async function pay(event) {
   event.preventDefault();
 
+  if (payButton.disabled) {
+    return;
+  }
+
   const seats = [...selectedSeats];
   const payLabel = `Оплатить ${formatPrice(getTotal())}`;
 
   payButton.disabled = true;
   payButton.textContent = "Проверяем оплату...";
+  showPayMessage("");
 
-  // Небольшая пауза, чтобы было видно, что оплата обрабатывается
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  // Если сервер не ответит за 10 секунд, покажем ошибку вместо вечного ожидания
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
 
-  const response = await fetch("/api/book", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId: selectedSession.id, seats }),
-  });
+  try {
+    // Небольшая пауза, чтобы было видно, что оплата обрабатывается
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
-  const data = await response.json();
+    const response = await fetch("/api/book", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: selectedSession.id, seats }),
+      signal: controller.signal,
+    });
 
-  if (!response.ok) {
-    showPayMessage(data.error, true);
+    if (!response.ok) {
+      let message = "Не удалось оплатить. Попробуйте ещё раз.";
+      try {
+        const data = await response.json();
+        if (data.error) {
+          message = data.error;
+        }
+      } catch (e) {
+        // сервер вернул не JSON
+      }
+      showPayMessage(message, true);
+      return;
+    }
+
+    const data = await response.json();
+    hall.booked = data.booked;
+    showSuccess(seats);
+  } catch (error) {
+    showPayMessage("Нет связи с сервером. Попробуйте ещё раз.", true);
+  } finally {
+    clearTimeout(timeout);
     payButton.disabled = false;
     payButton.textContent = payLabel;
-    return;
   }
-
-  hall.booked = data.booked;
-  showSuccess(seats);
 }
 
 function showSuccess(seats) {
