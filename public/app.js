@@ -188,45 +188,23 @@ function openPayment() {
 
   payMessageEl.textContent = "";
   payButton.disabled = false;
-  payButton.textContent = "Оплатить";
+  payButton.textContent = `Оплатить ${formatPrice(getTotal())}`;
 
   document.getElementById("step-payment").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// Проверяем заполнение карты
-function validateCard() {
-  const number = document.getElementById("card-number").value.replace(/\s/g, "");
-  const expiry = document.getElementById("card-expiry").value;
-  const cvv = document.getElementById("card-cvv").value;
-  const name = document.getElementById("card-name").value.trim();
-
-  if (!/^\d{16}$/.test(number)) {
-    return "Введите 16 цифр номера карты";
-  }
-  if (!/^\d{2}\/\d{2}$/.test(expiry)) {
-    return "Срок действия в формате ММ/ГГ";
-  }
-  if (!/^\d{3}$/.test(cvv)) {
-    return "CVV состоит из 3 цифр";
-  }
-  if (name.length < 2) {
-    return "Введите имя на карте";
-  }
-  return null;
-}
-
+// Проверяем оплату и бронируем места
 async function pay(event) {
   event.preventDefault();
 
-  const error = validateCard();
-  if (error) {
-    showPayMessage(error, true);
-    return;
-  }
-
   const seats = [...selectedSeats];
+  const payLabel = `Оплатить ${formatPrice(getTotal())}`;
+
   payButton.disabled = true;
-  payButton.textContent = "Оплата...";
+  payButton.textContent = "Проверяем оплату...";
+
+  // Небольшая пауза, чтобы было видно, что оплата обрабатывается
+  await new Promise((resolve) => setTimeout(resolve, 800));
 
   const response = await fetch("/api/book", {
     method: "POST",
@@ -239,7 +217,7 @@ async function pay(event) {
   if (!response.ok) {
     showPayMessage(data.error, true);
     payButton.disabled = false;
-    payButton.textContent = "Оплатить";
+    payButton.textContent = payLabel;
     return;
   }
 
@@ -305,22 +283,6 @@ document.getElementById("back-to-seats").addEventListener("click", () => {
 document.getElementById("new-order").addEventListener("click", startOver);
 bookButton.addEventListener("click", openPayment);
 document.getElementById("payment-form").addEventListener("submit", pay);
-
-// Красиво форматируем поля карты
-document.getElementById("card-number").addEventListener("input", (event) => {
-  const digits = event.target.value.replace(/\D/g, "").slice(0, 16);
-  event.target.value = (digits.match(/.{1,4}/g) || []).join(" ");
-});
-
-document.getElementById("card-expiry").addEventListener("input", (event) => {
-  const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
-  event.target.value =
-    digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-});
-
-document.getElementById("card-cvv").addEventListener("input", (event) => {
-  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 3);
-});
 
 // ---------- Старт ----------
 loadMovies();

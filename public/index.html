@@ -66,28 +66,7 @@
           <p class="order-total"><span>Итого</span><strong id="order-total"></strong></p>
         </div>
 
-        <form id="payment-form" class="payment-form">
-          <label>
-            Номер карты
-            <input id="card-number" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" required />
-          </label>
-
-          <div class="card-row">
-            <label>
-              Срок действия
-              <input id="card-expiry" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" required />
-            </label>
-            <label>
-              CVV
-              <input id="card-cvv" type="password" inputmode="numeric" maxlength="3" placeholder="•••" required />
-            </label>
-          </div>
-
-          <label>
-            Имя на карте
-            <input id="card-name" placeholder="IVAN IVANOV" required />
-          </label>
-
+        <form id="payment-form" class="payment-box">
           <button id="pay-button" class="primary" type="submit">Оплатить</button>
         </form>
 

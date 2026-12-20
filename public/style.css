@@ -384,40 +384,9 @@ h3 {
   font-size: 16px;
 }
 
-.payment-form {
-  display: grid;
-  gap: 12px;
+.payment-box {
   max-width: 360px;
   margin: 0 auto;
-}
-
-.payment-form label {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.payment-form input {
-  padding: 11px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 15px;
-}
-
-.payment-form input:focus {
-  outline: none;
-  border-color: #a8a29a;
-  box-shadow: 0 0 0 3px rgba(40, 36, 30, 0.05);
-}
-
-.card-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .note {
