@@ -9,7 +9,7 @@
   <body>
     <header>
       <h1>Кинотеатр</h1>
-      <p>Выберите фильм, сеанс и место</p>
+      <p>Выберите фильм, сеанс и места</p>
     </header>
 
     <main>
@@ -29,10 +29,10 @@
         <div id="sessions" class="sessions"></div>
       </section>
 
-      <!-- Шаг 3: место -->
+      <!-- Шаг 3: места -->
       <section id="step-seats" hidden>
         <h2>
-          3. Место
+          3. Места
           <button id="back-to-sessions" class="link">← назад</button>
         </h2>
         <p id="selected-session" class="selected-session"></p>
@@ -46,6 +46,7 @@
           <span><i class="seat selected"></i> выбрано</span>
         </div>
 
+        <p id="selection-summary" class="selection-summary">Места не выбраны</p>
         <button id="book-button" disabled>Забронировать</button>
         <p id="message" class="message"></p>
       </section>

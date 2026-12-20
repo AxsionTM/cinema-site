@@ -2,7 +2,7 @@
 let movies = [];
 let selectedMovie = null;
 let selectedSessionId = null;
-let selectedSeat = null;
+let selectedSeats = []; // можно выбрать несколько мест
 let hall = null; // { rows, seatsPerRow, booked }
 
 // ---------- Элементы страницы ----------
@@ -11,6 +11,7 @@ const sessionsEl = document.getElementById("sessions");
 const seatsEl = document.getElementById("seats");
 const selectedMovieTitleEl = document.getElementById("selected-movie-title");
 const selectedSessionEl = document.getElementById("selected-session");
+const selectionSummaryEl = document.getElementById("selection-summary");
 const bookButton = document.getElementById("book-button");
 const messageEl = document.getElementById("message");
 
@@ -28,9 +29,12 @@ function renderMovies() {
     const card = document.createElement("div");
     card.className = "movie";
     card.innerHTML = `
-      <h3>${movie.title}</h3>
-      <p>${movie.genre} · ${movie.duration} мин</p>
-      <button class="session">Выбрать</button>
+      <div class="movie-poster poster-${movie.id}">${movie.title[0]}</div>
+      <div class="movie-info">
+        <h3>${movie.title}</h3>
+        <p>${movie.genre} · ${movie.duration} мин</p>
+        <button class="btn">Выбрать</button>
+      </div>
     `;
 
     card.querySelector("button").addEventListener("click", () => selectMovie(movie));
@@ -55,7 +59,7 @@ function renderSessions() {
 
   selectedMovie.sessions.forEach((time) => {
     const button = document.createElement("button");
-    button.className = "session";
+    button.className = "btn";
     button.textContent = time;
     button.addEventListener("click", () => selectSession(`${selectedMovie.id}-${time}`, time));
     sessionsEl.appendChild(button);
@@ -64,7 +68,7 @@ function renderSessions() {
 
 async function selectSession(sessionId, time) {
   selectedSessionId = sessionId;
-  selectedSeat = null;
+  selectedSeats = [];
 
   selectedSessionEl.textContent = `${selectedMovie.title} · ${time}`;
   document.getElementById("step-sessions").hidden = true;
@@ -72,12 +76,18 @@ async function selectSession(sessionId, time) {
 
   showMessage("");
   await loadSeats();
+
+  document.getElementById("step-seats").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ---------- Места ----------
 async function loadSeats() {
   const response = await fetch(`/api/seats?sessionId=${encodeURIComponent(selectedSessionId)}`);
   hall = await response.json();
+
+  // Убираем из выбора места, которые кто-то успел занять
+  selectedSeats = selectedSeats.filter((seat) => !hall.booked.includes(seat));
+
   renderSeats();
 }
 
@@ -99,56 +109,72 @@ function renderSeats() {
       seat.className = "seat";
       seat.textContent = number;
 
+      if (number === 4) {
+        seat.classList.add("aisle"); // проход посередине зала
+      }
+
       if (hall.booked.includes(seatId)) {
         seat.classList.add("booked");
         seat.disabled = true;
-      } else if (seatId === selectedSeat) {
+      } else if (selectedSeats.includes(seatId)) {
         seat.classList.add("selected");
       }
 
-      seat.addEventListener("click", () => selectSeat(seatId));
+      seat.addEventListener("click", () => toggleSeat(seatId));
       rowEl.appendChild(seat);
     }
 
     seatsEl.appendChild(rowEl);
   });
 
-  updateBookButton();
+  updateSummary();
 }
 
-function selectSeat(seatId) {
-  selectedSeat = seatId;
+// Нажали на место: выбрали его или сняли выбор
+function toggleSeat(seatId) {
+  if (selectedSeats.includes(seatId)) {
+    selectedSeats = selectedSeats.filter((seat) => seat !== seatId);
+  } else {
+    selectedSeats.push(seatId);
+  }
   renderSeats();
 }
 
-function updateBookButton() {
-  bookButton.disabled = !selectedSeat;
-  bookButton.textContent = selectedSeat
-    ? `Забронировать место ${selectedSeat}`
-    : "Забронировать";
+function updateSummary() {
+  if (selectedSeats.length === 0) {
+    selectionSummaryEl.textContent = "Места не выбраны";
+  } else {
+    selectionSummaryEl.textContent = `Выбрано: ${selectedSeats.join(", ")}`;
+  }
+
+  bookButton.disabled = selectedSeats.length === 0;
+  bookButton.textContent =
+    selectedSeats.length > 0
+      ? `Забронировать (${selectedSeats.length})`
+      : "Забронировать";
 }
 
 // ---------- Бронирование ----------
-async function bookSeat() {
-  const seat = selectedSeat;
+async function bookSeats() {
+  const seats = [...selectedSeats];
 
   const response = await fetch("/api/book", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId: selectedSessionId, seat }),
+    body: JSON.stringify({ sessionId: selectedSessionId, seats }),
   });
 
   const data = await response.json();
 
   if (!response.ok) {
     showMessage(data.error, true);
-    // Обновляем карту мест: вдруг место занял кто-то другой
+    // Обновляем карту мест: вдруг места занял кто-то другой
     await loadSeats();
     return;
   }
 
-  showMessage(`Место ${seat} забронировано!`);
-  selectedSeat = null;
+  showMessage(`Забронировано: ${seats.join(", ")}`);
+  selectedSeats = [];
   hall.booked = data.booked;
   renderSeats();
 }
@@ -169,7 +195,7 @@ document.getElementById("back-to-sessions").addEventListener("click", () => {
   document.getElementById("step-sessions").hidden = false;
 });
 
-bookButton.addEventListener("click", bookSeat);
+bookButton.addEventListener("click", bookSeats);
 
 // ---------- Старт ----------
 loadMovies();

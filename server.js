@@ -93,28 +93,43 @@ app.get("/api/seats", (req, res) => {
   });
 });
 
-// Бронирование места
+// Бронирование мест (можно сразу нескольких)
 app.post("/api/book", (req, res) => {
-  const { sessionId, seat } = req.body || {};
+  const body = req.body || {};
 
-  if (!sessionId || !findSession(sessionId)) {
+  // Принимаем и одно место (seat), и несколько (seats)
+  let seats = [];
+  if (Array.isArray(body.seats)) {
+    seats = body.seats;
+  } else if (body.seat) {
+    seats = [body.seat];
+  }
+  seats = [...new Set(seats)]; // убираем повторы
+
+  if (!body.sessionId || !findSession(body.sessionId)) {
     return res.status(400).json({ error: "Сеанс не найден" });
   }
 
-  if (!isValidSeat(seat)) {
+  if (seats.length === 0) {
+    return res.status(400).json({ error: "Выберите хотя бы одно место" });
+  }
+
+  if (!seats.every(isValidSeat)) {
     return res.status(400).json({ error: "Такого места не существует" });
   }
 
-  if (!bookedSeats[sessionId]) {
-    bookedSeats[sessionId] = [];
+  if (!bookedSeats[body.sessionId]) {
+    bookedSeats[body.sessionId] = [];
   }
 
-  if (bookedSeats[sessionId].includes(seat)) {
-    return res.status(409).json({ error: `Место ${seat} уже занято` });
+  // Если хотя бы одно место занято, не бронируем ничего
+  const taken = seats.filter((seat) => bookedSeats[body.sessionId].includes(seat));
+  if (taken.length > 0) {
+    return res.status(409).json({ error: `Уже занято: ${taken.join(", ")}` });
   }
 
-  bookedSeats[sessionId].push(seat);
-  res.json({ booked: bookedSeats[sessionId] });
+  bookedSeats[body.sessionId].push(...seats);
+  res.json({ booked: bookedSeats[body.sessionId] });
 });
 
 // ---------- Запуск ----------
