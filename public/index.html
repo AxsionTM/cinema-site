@@ -47,8 +47,60 @@
         </div>
 
         <p id="selection-summary" class="selection-summary">Места не выбраны</p>
-        <button id="book-button" disabled>Забронировать</button>
+        <button id="book-button" class="primary" disabled>Выберите места</button>
         <p id="message" class="message"></p>
+      </section>
+
+      <!-- Шаг 4: оплата -->
+      <section id="step-payment" hidden>
+        <h2>
+          4. Оплата
+          <button id="back-to-seats" class="link">← назад</button>
+        </h2>
+
+        <div id="order" class="order">
+          <p><span>Фильм</span><span id="order-movie"></span></p>
+          <p><span>Сеанс</span><span id="order-session"></span></p>
+          <p><span>Места</span><span id="order-seats"></span></p>
+          <p><span>Билеты</span><span id="order-count"></span></p>
+          <p class="order-total"><span>Итого</span><strong id="order-total"></strong></p>
+        </div>
+
+        <form id="payment-form" class="payment-form">
+          <label>
+            Номер карты
+            <input id="card-number" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" required />
+          </label>
+
+          <div class="card-row">
+            <label>
+              Срок действия
+              <input id="card-expiry" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" required />
+            </label>
+            <label>
+              CVV
+              <input id="card-cvv" type="password" inputmode="numeric" maxlength="3" placeholder="•••" required />
+            </label>
+          </div>
+
+          <label>
+            Имя на карте
+            <input id="card-name" placeholder="IVAN IVANOV" required />
+          </label>
+
+          <button id="pay-button" class="primary" type="submit">Оплатить</button>
+        </form>
+
+        <p class="note">Демонстрационная оплата: деньги не списываются.</p>
+        <p id="pay-message" class="message"></p>
+
+        <div id="payment-success" class="success" hidden>
+          <div class="success-icon">✓</div>
+          <h3>Оплата прошла</h3>
+          <p id="success-details" class="success-details"></p>
+          <p>Номер брони: <span id="booking-code" class="booking-code"></span></p>
+          <button id="new-order" class="btn">Новый заказ</button>
+        </div>
       </section>
     </main>
 

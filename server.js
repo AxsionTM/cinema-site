@@ -19,28 +19,40 @@ const movies = [
     title: "Начало",
     genre: "Фантастика",
     duration: 148,
-    sessions: ["12:00", "18:30"],
+    sessions: [
+      { time: "12:00", price: 300 },
+      { time: "18:30", price: 450 },
+    ],
   },
   {
     id: 2,
     title: "Интерстеллар",
     genre: "Фантастика",
     duration: 169,
-    sessions: ["15:00", "21:00"],
+    sessions: [
+      { time: "15:00", price: 400 },
+      { time: "21:00", price: 500 },
+    ],
   },
   {
     id: 3,
     title: "Джон Уик",
     genre: "Боевик",
     duration: 101,
-    sessions: ["13:30", "19:00"],
+    sessions: [
+      { time: "13:30", price: 350 },
+      { time: "19:00", price: 450 },
+    ],
   },
   {
     id: 4,
     title: "Отель Гранд Будапешт",
     genre: "Комедия",
     duration: 99,
-    sessions: ["11:00", "17:15"],
+    sessions: [
+      { time: "11:00", price: 250 },
+      { time: "17:15", price: 400 },
+    ],
   },
 ];
 
@@ -52,9 +64,9 @@ const bookedSeats = {};
 // Ищем сеанс по id вида "1-18:30"
 function findSession(sessionId) {
   for (const movie of movies) {
-    for (const time of movie.sessions) {
-      if (`${movie.id}-${time}` === sessionId) {
-        return { movie, time };
+    for (const session of movie.sessions) {
+      if (`${movie.id}-${session.time}` === sessionId) {
+        return { movie, session };
       }
     }
   }
